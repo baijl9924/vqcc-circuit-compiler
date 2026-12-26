@@ -1,0 +1,7 @@
+.venv/
+refs/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+artifacts/*.kmb
