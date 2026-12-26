@@ -2,7 +2,7 @@
 
 Apache-2.0 reversible quantum circuit compilers targeting two mathematically specified benchmarks in Google Quantum AI's Verifiable Quantum Circuit Compilation (VQCC) challenge on Kaggle (`161954`, spec paper `arXiv:2610.22367` / `arXiv:2610.23832`): Benchmark I (`invsqrt`, fixed-point phase kickback of `1/sqrt(x)`) and Benchmark II (`dqi`, reversible Reed-Solomon `RS(4095, 4025)` syndrome decoding over `GF(2^12)`).
 
-All circuits are built with PyPI `kickmix==1.0.0` and verified locally against `src/verifiers.py`, which implements the exact specification from `arXiv:2610.23832`. Before uploading to Kaggle, re-verify the generated `.kmb` files against Kaggle's official `verifiers/invsqrt/verify_submission_invsqrt.py` and `verifiers/dqi/verify_submission_dqi.py` scripts at full shot counts (200,540,928 shots for `invsqrt` and 102,400 shots for `dqi`).
+All circuits are built with PyPI `kickmix==1.0.0` and verified locally against `src/verifiers.py`, which mirrors the specification from `arXiv:2610.23832`. Before uploading to Kaggle, re-verify the generated `.kmb` files against Kaggle's official `verifiers/invsqrt/verify_submission_invsqrt.py` and `verifiers/dqi/verify_submission_dqi.py` scripts at full shot counts (200,540,928 shots for `invsqrt` and 102,400 shots for `dqi`).
 
 ## Results Summary
 
@@ -21,9 +21,13 @@ Score metric: `S = Q * (Toffolis + (T_base + n_rot * (0.56 * log2(1 / eps) + 5.3
 | `v10_m7_hyb_gc_ga` | 82 | 3,774 | 4,395.3 | 360,412.7 | 0.909 | 5.76x | 6.49x |
 | `v11_m7_02_gc_ga` | 82 | 2,962 | 3,583.3 | 293,828.7 | 0.909 | 7.07x | 7.96x |
 | `final_m8_lowq_gc_ga` | 79 | 3,191 | 3,787.7 | 299,225.6 | 0.839 | 6.94x | 7.82x |
-| `final_m7_lowq_gc_ga` (best) | 82 | 2,884 | 3,505.3 | 287,432.7 | 0.909 | 7.23x | 8.14x |
+| `final_m7_lowq_gc_ga` (v1 best) | 82 | 2,884 | 3,505.3 | 287,432.7 | 0.909 | 7.23x | 8.14x |
+| `v15_m7_1ph_m012_gc` (lowest Toffoli) | 129 | 2,052 | 2,302.9 | 297,070.1 | n/a | 6.99x | 7.88x |
+| `v17_m7_sep_nouge` | 82 | 2,842 | 3,463.3 | 283,988.7 | 0.909 | 7.31x | 8.24x |
+| `v19_m7_q74` | 72 | 3,262 | 3,883.3 | 279,596.0 | 0.909 | 7.43x | 8.37x |
+| `v20_sep_x21_q74` (v2 best) | 72 | 3,198 | 3,819.3 | 274,988.0 | 0.909 | 7.55x | 8.51x |
 
-`invsqrt_final_m7_lowq_gc_ga.kmb` (`T=1`, `Z_POW=88`, `n_rot=86`) passed exact single-shot verification across all 3,133,452 domain inputs (`worst err/tol = 0.909`, zero `x` restoration errors, zero dirty scratch qubits) and 4,194,304 HMR-randomized shots (65,536 stratified inputs covering `1..2048`, worst-case boundaries, and uniform samples, 64 shots each, `bad_x=0`, `dirty_q=0`, `fails=0`, `worst_err/tol=0.9085`).
+`invsqrt_v20_sep_x21_q74.kmb` (`T=1`, `Z_POW=88`, `n_rot=86`, `eps=2.0980e-13`, `reaction_depth=1,299`, `ops=30,248`) passed exact single-shot verification across all 3,133,452 domain inputs (`3,134,464` padded shots, `worst err/tol = 0.9085`, `worst_x = 901183`, zero restoration errors, zero dirty scratch qubits) and 4,194,304 HMR-randomized shots (65,536 stratified inputs covering `1..2048`, worst-case boundaries, and uniform samples, 64 shots each, `bad_x=0`, `dirty_q=0`, `fails=0`, `worst_err/tol=0.9085`).
 
 For context against the public Apache-2.0 frontier documented in `kickmix-engine`: `07314803a092` achieves `102,664.24` (20.23x) and `bce2948ff24e` achieves `100,568.50` (20.65x).
 
@@ -38,32 +42,31 @@ Score metric: `S = R(eps+) * Q^2 * T`, where `eps+` is the one-sided Clopper-Pea
 | `dqi_v2_m1_d1` | 1,898 | 741,498 | 4,096 | 1 | 8 | `3.1821e+12` (if `k=0`) | 7.68x (at `k=0`) |
 | `dqi_v3_m1_d1` | 1,917 | 882,916 | 8,192 | 2 | 0 | `3.8652e+12` (if `k=0`) | 6.32x (at `k=0`) |
 | `dqi_v4_m1_d1_tau37` | 1,929 | 860,812 | 8,192 | 2 | 0 | `3.8157e+12` (if `k=0`) | 6.41x (at `k=0`) |
-| `dqi_v5_m1_d2_tau37` (best) | 1,954 | 874,405 | 16,384 | 3 | 1 | `5.5537e+12` (measured `N=16,384`, `R=1.66348`); `4.2265e+12` (extrapolated `k=25/102,400`, `R=1.26595`) | 4.40x measured / 5.78x extrapolated (6.15x at `k=0`) |
+| `dqi_v5_m1_d2_tau37` (v1 best) | 1,954 | 874,405 | 16,384 | 3 | 1 | `5.5537e+12` (measured `N=16,384`, `R=1.66348`); `4.2265e+12` (extrapolated `k=25/102,400`, `R=1.26595`) | 4.40x meas / 5.78x ext (6.15x at `k=0`) |
+| `dqi_v6_hybrid_zeroab` | 1,941 | 841,790 | 4,096 | 0 | 0 | `9.4660e+12` (measured `N=4,096`, `R=2.9848`); `3.7780e+12` (if `k=0`) | 2.58x meas / 6.47x at `k=0` |
+| `dqi_v7_full` (v2 best) | 1,886 | 768,594 | 16,384 | 0 | 1 | `4.4098e+12` (measured `N=16,384`, `R=1.61300`); `3.3259e+12` (extrapolated `k=6/102,400`, `R=1.21656`) | 5.54x meas / 7.35x ext (7.50x at `k=0`) |
 
-`dqi_v5_m1_d2_tau37.kmb` (`74,739,239` ops, `1.12 GB`, not committed due to GitHub's 100 MB file limit) achieved a `4 / 16,384 = 0.0244%` total failure rate across 16,384 draws from the exact principal-eigenvector DQI weight distribution (`E[w]=31.05`, `P(w=35)=2.77%`).
+`dqi_v7_full.kmb` (`96,114,537` ops, `1,490.8 MB` uncompressed, `177 MB` gzipped locally, excluded from git) achieved a `1 / 16,384 = 0.0061%` total failure rate across 16,384 draws from the exact principal-eigenvector DQI weight distribution (`E[w]=31.05`, `P(w=35)=2.77%`), using 7 fewer qubits than Google's paper baseline (`1,886` vs `1,893`) and 105,811 fewer Toffolis than `dqi_v5`.
 
 For context against the public Apache-2.0 frontier documented in `kickmix-engine`: `4ee7a17b4cbc` achieves `Q=889, S=4.1478e+11` (58.9x) and `e3928244a1c1` achieves `S=3.7737e+11` (64.8x).
 
 ## Key Optimizations
 
-For `invsqrt`:
-- Exact 1-bit binary normalization into `[1, 2)` covering 100% of `x in [1, 3,133,452]` with zero-overlap LSB reuse during `Z_POW` phasing.
-- Phase-factored evaluation splitting `exp(2*pi*i * 2^(s-10) * (t0 - p1 + p2))` into three independent phase kickbacks so `t0` (26 qubits) never coexists with `c1`, `p1`, `c2`, or `q2`.
-- Zero-tail LSB-to-MSB shift-add multiplication and squaring tracking exact running upper bounds (`rmax`) so `b.iadd` never ripples past active bits (`0.83 T/bit` instead of `9.33 T/bit` on narrow rows), with the `j=0` partial product emitted as pure `init_and` / `del_and`.
-- Lifetime-extended merged QROM (`init_lookup(t0, c2)` followed by `del_lookup(t0)`, keeping `c2` and `q2` alive across `phase_overlap(p2)`, and keeping `c1` alive across `phase_overlap(p1)`), cutting `m=7` QROM calls from 5 down to 2 with zero peak-qubit increase.
-- Precomputed `u_ge[0..9] = (s >= k+1)` via 2-bit low decode and 3 scratch qubits (`_compute_u_ge_lowq`), replacing 60 `flip_if_less_than` calls with 3 lightweight XOR passes without raising peak qubit count.
-- Exact per-interval integer residual centering on `t0`.
+For `invsqrt` (v2 upgrades on top of v1):
+- Replaced the 16-qubit `u_ge[0..9]` precompute register (`28T`) in `phase_overlap` with inline `_apply_s_ge_phase` (`4` transient qubits, ~13T, 0T reverse via `del_and`), cutting `m7_sep_nouge` to `2,842T` (`7.31x`).
+- Added hybrid Q-capped LSB-to-MSB multiplication and squaring (`src/invsqrt_v19.py`), using Gidney out-of-place `init_and` plus `b.iadd` (`2T/bit`) whenever live qubits fit under `q_cap` and switching to a 1-ancilla controlled Cuccaro-Gidney adder (`src/invsqrt_v16.py`, `3T/bit`, 1 clean ancilla) only on the widest rows that would otherwise spike peak qubit count.
+- Reclaimed guaranteed-`|1>` `x[21]` after `normalize_1bit` (`b.x(x[21])` before and after) as the free clean ancilla `c0_anc` (`src/invsqrt_v20.py`), lowering peak qubits to `72` at `3,198T` (`274,988.0`, `7.55x`).
 
-For `dqi`:
-- Pure-CNOT isomorphism between Google's `GF(2^12) = F_2[a]/(a^12 + a^6 + a^4 + a + 1)` (`0x1053`), composite tower `GF(((2^3)^2)^2)` (54-AND mul, 75-Toffoli inversion with 18 scaffold qubits vs `kickmix`'s 315T and 60 ancillas), and `GF((2^3)^4)` using 7-point Toom-Cook-4 over `GF(2^3)` (42-AND bilinear mul using 1 ancilla and 0 reverse Toffolis, vs 63T and 12 ancillas in `kickmix`).
-- Rescaled Berlekamp-Massey with `sigma_0 * delta = 1` invariant, conditional routing (`CSWAP` + single shared multiply-add), adaptive prefix lengths `k_r = min(35, (r + 1) // 2 + 1)`, cyclic `tau` of length 37 (`ell + 2`), and exact dagger `D=2` retain stack tracked by `full[0..1]`.
-- In-place evaluator transform mapping `S[0..34] -> omega[0..34]` and `S[35..69] -> 0`, freeing 420 clean qubits inside the syndrome register itself.
-- Parked-quotient half-degree extended Euclidean algorithm on `(E, O)` where `sigma = E^2 + z * O^2`, back-substituting `(A, B)` into `S[35..68]` (reclaiming `ab_spare` and reusing `S[69]` as temporary `g_inv` / `ev_a`), plus exact degree-2 fused jump repair (`jmp[1..16]`) using `r1[mm] == 0` to park `q0` with zero extra polynomial registers and `CSWAP(jmp[mm], r0[mm], r0[mm+1])` inside back-substitution.
-- Phase-only Chien scan over all 4,095 positions with pure-CNOT coefficient stepping, 11-Toffoli zero test, and 12-Toffoli trace-dual Forney phase (23 Toffolis/position).
+For `dqi` (v2 upgrades on top of v1):
+- Built a 66-Toffoli hybrid `GF(2^12)` inversion (`src/gf2_12_hybrid.py`) mapping a 15-AND Toom-Cook-3 `GF(2^6) = GF((2^2)^3)` multiplier directly into tower `GF((2^3)^2)` coordinates (`15 + 21 + 30 = 66T` forward, `18` scaffold qubits, down from `75T` in `dqi_v5`).
+- Replaced half-degree EEA, park/unpark, and Chien evaluation (`361kT` plus `36` flag qubits) with a 72-Toffoli zero-AB Forney phase emitter (`emit_zero_ab_forney_phase_tower`, 0T uncompute via `del_and`) plus a kept 10-qubit zero-test AND-tree (`83T/position` total).
+- Truncated in-place omega computation to `S[0..ell-1]` only (`S[ell..n-1]` is never read without half-EEA), eliminating `2,450` `GF(2^12)` multiplies (`-102,900` Toffolis, `-12.2%`), and avoided normalizing `sig[1..ell]` by scaling `S[0..ell-1]` in-place by `sig[0]` (eliminating `sig0_save`, `-12` qubits).
+- Reused `sig[0]`, `sig[1]`, and `om[0]` in-place via pure-CNOT XOR/restore for `ev_sig`, `ev_den`, and `ev_om` (`-24` qubits, `0` extra Toffolis).
+- Compressed `rep_flags[0..69]` (`70` qubits) into a strictly-increasing gap-run tracker (`d_zero=4`, `max_flush=1`, `0/50,000` empirical overflows across 50k DQI shots, cutting peak qubits from `1,941` in `dqi_v6` to `1,886` in `dqi_v7`).
 
 ## Benchmark III (`dfthcsos`)
 
-`dfthcsos` requires the gated 128 MB FeMoCo `FCIDUMP` and official `verifiers/` package from Kaggle dataset `google-verifiable-quantum-circuit-compilation`. Once downloaded locally after Kaggle login, `dfthcsos` can be verified with the official scripts alongside `invsqrt` and `dqi`.
+`dfthcsos` requires the gated 128 MB FeMoCo `FCIDUMP` and official `verifiers/` package from Kaggle dataset `google-verifiable-quantum-circuit-compilation`. Neither file is present locally, so `dfthcsos` has not been built or verified here.
 
 ## Reproducing & Testing
 
@@ -72,24 +75,24 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Run unit and integration tests (GF(2^12) 54T/42T mul & inv, 12T Forney phase,
-# end-to-end DQI v5 on (15,6,3) and (63,14,7), invsqrt edge/sample verification)
+# Run unit and integration tests (GF(2^12) 54T/42T/66T mul & inv, 12T and 72T Forney phase,
+# end-to-end DQI v5/v6/v7 on (15,6,3) and (63,14,7), invsqrt final & v20 edge/sample checks)
 PYTHONPATH=src python -m unittest discover -s tests -v
 
-# Regenerate and verify winning invsqrt circuits (3,133,452 inputs each)
-PYTHONPATH=src python -u src/invsqrt_final.py
+# Regenerate and verify winning invsqrt v20 circuit (3,133,452 inputs)
+PYTHONPATH=src python -u src/invsqrt_v20.py
 
-# Regenerate and verify full RS(4095, 4025) dqi_v5 circuit (~117s build, 1.12 GB)
-PYTHONPATH=src python -u src/dqi_v5.py
+# Regenerate and verify full RS(4095, 4025) dqi_v7 circuit (~93s build, ~1.49 GB, 16,384 shots)
+PYTHONPATH=src python -u src/dqi_v7.py full 64
 ```
 
 ## Artifacts & SHA-256
 
-Verified `invsqrt` and `dqi` `.kmb` binaries are kept locally (excluded via `.gitignore`) and reproduced deterministically by the scripts above:
+Verified `.kmb` binaries are kept locally (excluded via `.gitignore`) and reproduced deterministically by the scripts above:
 - `artifacts/invsqrt_baseline_np10.kmb`: `108a2af98c35f87fe9129b1c4aa938c8e72e1a5c620e5f1ed3bf9d019ca5cd96` (735 KB)
 - `artifacts/invsqrt_final_m7_lowq_gc_ga.kmb`: `be648fc3ca3901bfa3beb4b32ec70b70a7dd334d0137e1ba93448bc9d966bbef` (433 KB)
-- `artifacts/invsqrt_final_m8_lowq_gc_ga.kmb`: `8c454127981a57b8c54a89b06713c7408561fcd9cbf36588ac3e8f00759adea8` (705 KB)
-- `artifacts/dqi_v5_m1_d2_tau37.kmb`: `6d24f5ae33697c3db1d8c880decbd273da5d137f866b793d36b8a2586131fafd` (1.12 GB)
+- `artifacts/invsqrt_v20_sep_x21_q74.kmb`: `ff767b5f596126b086c5a059c024387a695380dc9d110e79be7777b756943e76` (408 KB)
+- `artifacts/dqi_v7_full.kmb` (stored locally as `dqi_v7_full.kmb.gz`, 177 MB): `72850ace8541916482c1d39c33d9c61e4f49f97f771b3ad30482aad2766b7235` (1.49 GB uncompressed)
 
 ## Competition Eligibility & Rules Note
 

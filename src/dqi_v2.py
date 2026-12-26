@@ -723,7 +723,7 @@ def build_dqi_v2(
         for i in range(1, ell):
             emit_linear_inplace(b, om[i], _mul_const_mat_42(gf12_42_pow(alpha_42, (i * m) % 4095)))
         for i in range(1, H - 1):
-            mat_r = _mul_const_matrix(gf12_42_pow(alpha_42, (i * m) % 4095))
+            mat_r = _mul_const_mat_42(gf12_42_pow(alpha_42, (i * m) % 4095))
             emit_linear_inplace(b, A[i], mat_r)
             emit_linear_inplace(b, B[i], mat_r)
 
